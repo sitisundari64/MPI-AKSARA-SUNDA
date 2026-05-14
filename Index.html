@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="su" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aksara Sunda Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .font-heading { font-family: 'Crimson Pro', serif; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+    .aksara-card { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+    .aksara-card:hover { transform: translateY(-4px) scale(1.03); }
+    .tab-active { border-bottom: 3px solid #2d6a4f; color: #2d6a4f; font-weight: 700; }
+    .fade-in { animation: fadeIn 0.5s ease forwards; opacity: 0; }
+    @keyframes fadeIn { to { opacity: 1; } }
+    .quiz-option { transition: all 0.2s; }
+    .quiz-option:hover { transform: scale(1.02); }
+    .quiz-correct { background: #d8f3dc !important; border-color: #2d6a4f !important; }
+    .quiz-wrong { background: #fde2e2 !important; border-color: #c0392b !important; }
+    .nav-dot.active { background: #2d6a4f; transform: scale(1.3); }
+    .writing-canvas { touch-action: none; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body bg-[#f8f6f0] text-[#1b1b1b] overflow-auto">
+  <div id="app" class="w-full h-full flex flex-col"><!-- Registration Modal -->
+   <div id="registration-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4">
+     <h2 class="font-heading text-2xl font-bold text-[#2d6a4f] mb-6 text-center">📚 Mulai Pembelajaran</h2>
+     <form id="registration-form" onsubmit="submitRegistration(event)">
+      <div class="mb-4"><label for="nama-input" class="block text-sm font-bold text-[#1b4332] mb-2">Ngaran anjeun:</label> <input type="text" id="nama-input" required placeholder="Tuliskeun ngaran lengkap" class="w-full px-4 py-3 border-2 border-[#e0ddd5] rounded-lg focus:border-[#2d6a4f] focus:outline-none placeholder-[#999]">
+      </div>
+      <div class="mb-6"><label for="kelas-input" class="block text-sm font-bold text-[#1b4332] mb-2">Kelas:</label> <select id="kelas-input" required class="w-full px-4 py-3 border-2 border-[#e0ddd5] rounded-lg focus:border-[#2d6a4f] focus:outline-none"> <option value="">Pilih kelas anjeun</option> <option value="7A">7A</option> <option value="7B">7B</option> <option value="7C">7C</option> <option value="7D">7D</option> <option value="7E">7E</option> </select>
+      </div><button type="submit" class="w-full bg-[#2d6a4f] text-white py-3 rounded-lg font-bold hover:bg-[#1b4332] transition flex items-center justify-center gap-2"> <i data-lucide="arrow-right" style="width:18px;height:18px;"></i> Mulai Diajar </button>
+     </form>
+    </div>
+   </div><!-- Header -->
+   <header class="bg-[#2d6a4f] text-white px-6 py-4 shadow-lg">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+     <div>
+      <h1 id="main-title" class="font-heading text-2xl md:text-3xl font-bold">Aksara Sunda</h1>
+      <p id="subtitle" class="text-[#b7e4c7] text-sm mt-1">Kelas 7 SMP — Pembelajaran Interaktif</p>
+      <p id="user-info" class="text-[#d8f3dc] text-xs mt-1"></p>
+     </div>
+     <div class="flex items-center gap-2 bg-[#1b4332] px-3 py-1.5 rounded-full text-xs"><i data-lucide="book-open" style="width:16px;height:16px;"></i> <span id="progress-text">0% Selesai</span>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-white border-b border-[#d8dad3] sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto flex overflow-x-auto"><button onclick="switchTab(0)" class="tab-btn tab-active px-4 py-3 text-sm whitespace-nowrap" data-tab="0">📖 Pengenalan</button> <button onclick="switchTab(1)" class="tab-btn px-4 py-3 text-sm whitespace-nowrap" data-tab="1">🔤 Aksara Ngalagena</button> <button onclick="switchTab(2)" class="tab-btn px-4 py-3 text-sm whitespace-nowrap" data-tab="2">🔡 Aksara Swara</button> <button onclick="switchTab(3)" class="tab-btn px-4 py-3 text-sm whitespace-nowrap" data-tab="3">✏️ Latihan Menulis</button> <button onclick="switchTab(4)" class="tab-btn px-4 py-3 text-sm whitespace-nowrap" data-tab="4">🧩 Kuis</button>
+    </div>
+   </nav><!-- Content Area -->
+   <main class="flex-1 overflow-auto"><!-- Tab 0: Pengenalan -->
+    <section id="tab-0" class="tab-content max-w-5xl mx-auto p-6 fade-in">
+     <div class="bg-white rounded-2xl shadow-sm p-6 md:p-8 border border-[#e8e6e0]">
+      <h2 class="font-heading text-2xl font-bold text-[#2d6a4f] mb-4">🌿 Naon Aksara Sunda téh?</h2>
+      <p class="leading-relaxed mb-4 text-[#333]">Aksara Sunda nyaéta aksara tradisional anu dipaké ku urang Sunda pikeun nulis basa Sunda. Aksara ieu geus aya ti abad ka-14 sarta ayeuna geus distandarkeun ku pamaréntah.</p>
+      <div class="grid md:grid-cols-2 gap-4 mt-6">
+       <div class="bg-[#d8f3dc] rounded-xl p-5">
+        <h3 class="font-bold text-[#1b4332] mb-2">📌 Tujuan Pembelajaran</h3>
+        <ul class="space-y-2 text-sm text-[#2d6a4f]">
+         <li>✅ Mengenal aksara Sunda (Ngalagena &amp; Swara)</li>
+         <li>✅ Membaca kata &amp; kalimat sederhana</li>
+         <li>✅ Menulis menggunakan aksara Sunda</li>
+         <li>✅ Memahami kaidah penulisan</li>
+        </ul>
+       </div>
+       <div class="bg-[#fff3cd] rounded-xl p-5">
+        <h3 class="font-bold text-[#856404] mb-2">📚 Struktur Aksara Sunda</h3>
+        <ul class="space-y-2 text-sm text-[#664d03]">
+         <li>🔹 <strong>Ngalagena</strong> — 23 aksara konsonan</li>
+         <li>🔹 <strong>Swara</strong> — 7 aksara vokal</li>
+         <li>🔹 <strong>Rarangkén</strong> — tanda diakritik</li>
+         <li>🔹 <strong>Angka</strong> — sistem bilangan</li>
+        </ul>
+       </div>
+      </div>
+      <div class="mt-6 bg-[#f0fdf4] border-l-4 border-[#2d6a4f] p-4 rounded-r-lg">
+       <p class="text-sm text-[#1b4332]"><strong>💡 Tips:</strong> Aksara Sunda mah dibacana ti kénca ka katuhu, sarua jeung aksara Latin. Unggal aksara Ngalagena miboga sora dasar "a".</p>
+      </div><button onclick="switchTab(1)" class="mt-6 bg-[#2d6a4f] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#1b4332] transition flex items-center gap-2 mx-auto"> Mimitian Diajar <i data-lucide="arrow-right" style="width:18px;height:18px;"></i> </button>
+     </div>
+    </section><!-- Tab 1: Aksara Ngalagena -->
+    <section id="tab-1" class="tab-content max-w-5xl mx-auto p-6 hidden fade-in">
+     <div class="bg-white rounded-2xl shadow-sm p-6 border border-[#e8e6e0]">
+      <h2 class="font-heading text-2xl font-bold text-[#2d6a4f] mb-2">🔤 Aksara Ngalagena (Konsonan)</h2>
+      <p class="text-sm text-[#555] mb-6">Klik aksara pikeun ngadéngé sora sareng ningali conto kecapna.</p>
+      <div id="ngalagena-grid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-3"></div>
+      <div id="aksara-detail" class="mt-6 bg-[#f8f6f0] rounded-xl p-5 hidden border border-[#e0ddd5]">
+       <div class="flex items-center gap-4">
+        <div id="detail-aksara" class="text-5xl font-bold text-[#2d6a4f] bg-white w-20 h-20 flex items-center justify-center rounded-xl shadow-sm border"></div>
+        <div>
+         <p class="text-lg font-bold" id="detail-latin"></p>
+         <p class="text-sm text-[#666]" id="detail-sound"></p>
+         <p class="text-sm mt-1" id="detail-example"></p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Tab 2: Aksara Swara -->
+    <section id="tab-2" class="tab-content max-w-5xl mx-auto p-6 hidden fade-in">
+     <div class="bg-white rounded-2xl shadow-sm p-6 border border-[#e8e6e0]">
+      <h2 class="font-heading text-2xl font-bold text-[#2d6a4f] mb-2">🔡 Aksara Swara (Vokal)</h2>
+      <p class="text-sm text-[#555] mb-6">Aksara Swara dipaké pikeun nulis vokal mandiri di awal kecap.</p>
+      <div id="swara-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-4"></div>
+      <div class="mt-8">
+       <h3 class="font-bold text-[#2d6a4f] mb-3">📝 Rarangkén (Tanda Vokal)</h3>
+       <p class="text-sm text-[#555] mb-4">Rarangkén dipaké pikeun ngarobah sora vokal dina aksara Ngalagena.</p>
+       <div id="rarangken-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+     </div>
+    </section><!-- Tab 3: Latihan Menulis -->
+    <section id="tab-3" class="tab-content max-w-5xl mx-auto p-6 hidden fade-in">
+     <div class="bg-white rounded-2xl shadow-sm p-6 border border-[#e8e6e0]">
+      <h2 class="font-heading text-2xl font-bold text-[#2d6a4f] mb-2">✏️ Latihan Menulis</h2>
+      <p class="text-sm text-[#555] mb-4">Tuliskeun aksara Sunda dina kanvas di handap. Paké mouse atanapi jari.</p>
+      <div class="flex flex-wrap gap-2 mb-4"><span class="text-sm font-medium text-[#2d6a4f]">Tulis aksara:</span> <button id="write-target" class="bg-[#d8f3dc] text-[#1b4332] px-4 py-1 rounded-full font-bold text-lg" onclick="newWriteTarget()">ka</button> <button onclick="newWriteTarget()" class="text-sm bg-[#e8e6e0] px-3 py-1 rounded-full hover:bg-[#d8dad3]">🔄 Ganti</button>
+      </div>
+      <div class="relative border-2 border-dashed border-[#b7e4c7] rounded-xl overflow-hidden bg-[#fafff8]">
+       <canvas id="write-canvas" class="writing-canvas w-full" width="800" height="300" style="height:250px;"></canvas><button onclick="clearCanvas()" class="absolute top-3 right-3 bg-white border border-[#ddd] px-3 py-1.5 rounded-lg text-sm hover:bg-[#f5f5f5] flex items-center gap-1"> <i data-lucide="eraser" style="width:14px;height:14px;"></i> Hapus </button>
+      </div>
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2"><button onclick="setPenColor('#1b4332')" class="h-8 rounded-lg bg-[#1b4332] border-2 border-transparent hover:border-[#2d6a4f]"></button> <button onclick="setPenColor('#2d6a4f')" class="h-8 rounded-lg bg-[#2d6a4f] border-2 border-transparent hover:border-[#1b4332]"></button> <button onclick="setPenColor('#c0392b')" class="h-8 rounded-lg bg-[#c0392b] border-2 border-transparent hover:border-[#922b21]"></button> <button onclick="setPenColor('#2c3e50')" class="h-8 rounded-lg bg-[#2c3e50] border-2 border-transparent hover:border-[#1a252f]"></button>
+      </div>
+     </div>
+    </section><!-- Tab 4: Kuis -->
+    <section id="tab-4" class="tab-content max-w-5xl mx-auto p-6 hidden fade-in">
+     <div class="bg-white rounded-2xl shadow-sm p-6 border border-[#e8e6e0]">
+      <h2 class="font-heading text-2xl font-bold text-[#2d6a4f] mb-2">🧩 Kuis Aksara Sunda</h2>
+      <div class="flex items-center justify-between mb-4">
+       <p class="text-sm text-[#555]">Jawab pertanyaan di bawah!</p><span id="quiz-score" class="bg-[#d8f3dc] text-[#1b4332] px-3 py-1 rounded-full text-sm font-bold">Skor: 0/0</span>
+      </div>
+      <div id="quiz-container">
+       <div id="quiz-question" class="text-center py-8">
+        <p class="text-sm text-[#888] mb-2" id="quiz-number">Soal 1 dari 10</p>
+        <p class="text-xl font-bold mb-2" id="quiz-prompt"></p>
+        <div id="quiz-aksara-display" class="text-5xl my-4 font-bold text-[#2d6a4f]"></div>
+       </div>
+       <div id="quiz-options" class="grid grid-cols-2 gap-3"></div>
+       <div id="quiz-feedback" class="mt-4 text-center hidden p-3 rounded-xl text-sm font-medium"></div>
+       <div class="flex justify-center mt-4"><button id="quiz-next" onclick="nextQuiz()" class="hidden bg-[#2d6a4f] text-white px-6 py-2 rounded-xl font-semibold hover:bg-[#1b4332] transition">Soal Salajengna →</button>
+       </div>
+      </div>
+      <div id="quiz-result" class="hidden text-center py-8">
+       <div class="text-6xl mb-4">
+        🎉
+       </div>
+       <h3 class="font-heading text-2xl font-bold text-[#2d6a4f]">Kuis Réngsé!</h3>
+       <p class="text-lg mt-2" id="final-score"></p><button onclick="resetQuiz()" class="mt-4 bg-[#2d6a4f] text-white px-6 py-2 rounded-xl font-semibold hover:bg-[#1b4332]">Ulangi Kuis 🔄</button>
+      </div>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer class="bg-[#1b4332] text-white text-center py-4 mt-8 border-t border-[#2d6a4f]">
+    <p class="text-xs md:text-sm font-semibold">© 2026 Siti Sundari</p>
+    <p class="text-xs text-[#b7e4c7] mt-1">Kepala SMPN 2 Ganeas</p>
+   </footer>
+  </div>
+  <script>
+    // Data Aksara Ngalagena
+    const ngalagena = [
+      {aksara:'ᮊ',latin:'ka',sound:'ka',example:'ᮊᮒ (kata)'},
+      {aksara:'ᮌ',latin:'ga',sound:'ga',example:'ᮌᮏᮂ (gajah)'},
+      {aksara:'ᮍ',latin:'nga',sound:'nga',example:'ᮍᮃᮛᮤ (ngahari)'},
+      {aksara:'ᮒ',latin:'ta',sound:'ta',example:'ᮒᮔᮂ (tanah)'},
+      {aksara:'ᮓ',latin:'da',sound:'da',example:'ᮓᮥᮃ (dua)'},
+      {aksara:'ᮔ',latin:'na',sound:'na',example:'ᮔᮙ (nama)'},
+      {aksara:'ᮕ',latin:'pa',sound:'pa',example:'ᮕᮛᮂ (parah)'},
+      {aksara:'ᮘ',latin:'ba',sound:'ba',example:'ᮘᮒᮥ (batu)'},
+      {aksara:'ᮙ',latin:'ma',sound:'ma',example:'ᮙᮒ (mata)'},
+      {aksara:'ᮏ',latin:'ja',sound:'ja',example:'ᮏᮜᮔ (jalan)'},
+      {aksara:'ᮚ',latin:'ya',sound:'ya',example:'ᮚᮥᮊᮥᮁ (yukur)'},
+      {aksara:'ᮛ',latin:'ra',sound:'ra',example:'ᮛᮙ (rama)'},
+      {aksara:'ᮜ',latin:'la',sound:'la',example:'ᮜᮥᮒᮥᮀ (lutung)'},
+      {aksara:'ᮝ',latin:'wa',sound:'wa',example:'ᮝᮛᮥᮍ (warung)'},
+      {aksara:'ᮞ',latin:'sa',sound:'sa',example:'ᮞᮒᮥ (satu)'},
+      {aksara:'ᮠ',latin:'ha',sound:'ha',example:'ᮠᮛᮥᮕ (harup)'},
+      {aksara:'ᮎ',latin:'ca',sound:'ca',example:'ᮎᮤᮊᮥᮁ (cikur)'},
+      {aksara:'ᮑ',latin:'nya',sound:'nya',example:'ᮑᮤᮛᮤ (nyiri)'},
+      {aksara:'ᮖ',latin:'fa',sound:'fa',example:'ᮖᮤᮊᮤᮁ (fikir)'},
+      {aksara:'ᮗ',latin:'va',sound:'va',example:'ᮗᮤᮜ (vila)'},
+      {aksara:'ᮐ',latin:'xa',sound:'xa/kha',example:'ᮐᮞ (khas)'},
+      {aksara:'ᮋ',latin:'qa',sound:'qa',example:'ᮋᮥᮛᮃᮔ (Quran)'},
+      {aksara:'ᮟ',latin:'za',sound:'za',example:'ᮟᮙᮔ (zaman)'}
+    ];
+
+    // Data Aksara Swara
+    const swara = [
+      {aksara:'ᮃ',latin:'a',sound:'a'},
+      {aksara:'ᮄ',latin:'i',sound:'i'},
+      {aksara:'ᮅ',latin:'u',sound:'u'},
+      {aksara:'ᮈ',latin:'e',sound:'é'},
+      {aksara:'ᮆ',latin:'é',sound:'eu'},
+      {aksara:'ᮇ',latin:'o',sound:'o'},
+      {aksara:'ᮉ',latin:'eu',sound:'eu'}
+    ];
+
+    // Rarangkén
+    const rarangken = [
+      {symbol:'ᮤ',name:'Panghulu',effect:'Ngarobah jadi -i',example:'ᮊᮤ = ki'},
+      {symbol:'ᮥ',name:'Panyuku',effect:'Ngarobah jadi -u',example:'ᮊᮥ = ku'},
+      {symbol:'ᮦ',name:'Panéléng',effect:'Ngarobah jadi -é',example:'ᮊᮦ = ké'},
+      {symbol:'ᮧ',name:'Panolong',effect:'Ngarobah jadi -o',example:'ᮊᮧ = ko'},
+      {symbol:'ᮨ',name:'Panglayar',effect:'Nambah -r',example:'ᮊᮨ = kar'},
+      {symbol:'ᮩ',name:'Panyecek',effect:'Nambah -ng',example:'ᮊᮩ = kang'},
+      {symbol:'ᮀ',name:'Panyangga',effect:'Nambah -h',example:'ᮊᮂ = kah'},
+      {symbol:'ᮁ',name:'Panglayar',effect:'Nambah konsonan akhir',example:'ᮊᮁ = ker'}
+    ];
+
+    let currentTab = 0;
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizQuestions = [];
+    let penColor = '#1b4332';
+    let isDrawing = false;
+    let visitedTabs = new Set([0]);
+    let currentUser = null;
+
+    const writeTargets = ['ka','ga','ta','na','pa','ba','ma','sa','ha','ra','la','wa','ja','ya'];
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        // Data is stored, no UI updates needed from onDataChanged
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSDK() {
+      const result = await window.dataSdk.init(dataHandler);
+      if (!result.isOk) {
+        console.error('Failed to init Data SDK');
+      }
+    }
+
+    // Registration
+    async function submitRegistration(e) {
+      e.preventDefault();
+      const nama = document.getElementById('nama-input').value.trim();
+      const kelas = document.getElementById('kelas-input').value.trim();
+
+      if (!nama || !kelas) {
+        alert('Salawetan ngaran jeung kelas!');
+        return;
+      }
+
+      // Save registration data
+      const now = new Date();
+      const userData = {
+        nama,
+        kelas,
+        tanggal: now.toISOString().split('T')[0],
+        waktu_mulai: now.toISOString().split('T')[1].substring(0, 5)
+      };
+
+      currentUser = userData;
+      const saveResult = await window.dataSdk.create(userData);
+      
+      if (saveResult.isOk) {
+        // Hide registration modal
+        document.getElementById('registration-modal').classList.add('hidden');
+        // Update user info in header
+        document.getElementById('user-info').textContent = `👤 ${nama} • Kelas ${kelas}`;
+        // Ensure SDK is initialized
+        await initDataSDK();
+      } else {
+        alert('Error nyimpen data. Ulang deui.');
+      }
+    }
+
+    // Tab switching
+    function switchTab(index) {
+      if (!currentUser) {
+        alert('Sateuacan mulai, salawetan ngaran jeung kelas!');
+        return;
+      }
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('tab-active'));
+      const target = document.getElementById(`tab-${index}`);
+      target.classList.remove('hidden');
+      target.classList.add('fade-in');
+      document.querySelectorAll('.tab-btn')[index].classList.add('tab-active');
+      currentTab = index;
+      visitedTabs.add(index);
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const pct = Math.round((visitedTabs.size / 5) * 100);
+      document.getElementById('progress-text').textContent = `${pct}% Selesai`;
+    }
+
+    // Render Ngalagena grid
+    function renderNgalagena() {
+      const grid = document.getElementById('ngalagena-grid');
+      grid.innerHTML = ngalagena.map((a, i) => `
+        <button onclick="showAksaraDetail(${i})" class="aksara-card bg-[#f8f6f0] border border-[#e0ddd5] rounded-xl p-3 text-center hover:bg-[#d8f3dc] hover:border-[#2d6a4f]">
+          <div class="text-2xl font-bold text-[#2d6a4f]">${a.aksara}</div>
+          <div class="text-xs text-[#666] mt-1">${a.latin}</div>
+        </button>
+      `).join('');
+    }
+
+    function showAksaraDetail(i) {
+      const a = ngalagena[i];
+      document.getElementById('detail-aksara').textContent = a.aksara;
+      document.getElementById('detail-latin').textContent = `Dibaca: "${a.latin}"`;
+      document.getElementById('detail-sound').textContent = `Sora: ${a.sound}`;
+      document.getElementById('detail-example').innerHTML = `Conto: ${a.example}`;
+      document.getElementById('aksara-detail').classList.remove('hidden');
+    }
+
+    // Render Swara
+    function renderSwara() {
+      const grid = document.getElementById('swara-grid');
+      grid.innerHTML = swara.map(a => `
+        <div class="aksara-card bg-[#fff3cd] border border-[#ffc107] rounded-xl p-4 text-center">
+          <div class="text-3xl font-bold text-[#856404]">${a.aksara}</div>
+          <div class="text-sm text-[#664d03] mt-1 font-medium">${a.latin}</div>
+        </div>
+      `).join('');
+
+      const rGrid = document.getElementById('rarangken-grid');
+      rGrid.innerHTML = rarangken.map(r => `
+        <div class="bg-[#f0fdf4] border border-[#b7e4c7] rounded-xl p-3">
+          <div class="text-2xl font-bold text-[#2d6a4f]">${r.symbol}</div>
+          <div class="text-xs font-bold text-[#1b4332] mt-1">${r.name}</div>
+          <div class="text-xs text-[#555]">${r.effect}</div>
+          <div class="text-xs text-[#2d6a4f] mt-1">${r.example}</div>
+        </div>
+      `).join('');
+    }
+
+    // Writing canvas
+    function initCanvas() {
+      const canvas = document.getElementById('write-canvas');
+      const ctx = canvas.getContext('2d');
+      
+      // Set canvas size properly
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = 300;
+      
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = penColor;
+      ctx.fillStyle = '#fafff8';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = ((e.touches ? e.touches[0].clientX : e.clientX) - rect.left) * scaleX;
+        const y = ((e.touches ? e.touches[0].clientY : e.clientY) - rect.top) * scaleY;
+        return {x, y};
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        ctx.strokeStyle = penColor;
+        ctx.beginPath();
+        const p = getPos(e);
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const draw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const stop = (e) => {
+        e.preventDefault();
+        isDrawing = false;
+      };
+
+      canvas.addEventListener('mousedown', start, false);
+      canvas.addEventListener('mousemove', draw, false);
+      canvas.addEventListener('mouseup', stop, false);
+      canvas.addEventListener('mouseleave', stop, false);
+      canvas.addEventListener('touchstart', start, false);
+      canvas.addEventListener('touchmove', draw, false);
+      canvas.addEventListener('touchend', stop, false);
+      canvas.addEventListener('touchcancel', stop, false);
+    }
+
+    function clearCanvas() {
+      const canvas = document.getElementById('write-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function setPenColor(c) { penColor = c; }
+
+    function newWriteTarget() {
+      const t = writeTargets[Math.floor(Math.random() * writeTargets.length)];
+      document.getElementById('write-target').textContent = t;
+      clearCanvas();
+    }
+
+    // Quiz
+    function generateQuiz() {
+      quizQuestions = [];
+      const all = [...ngalagena];
+      for (let i = 0; i < 10; i++) {
+        const correct = all[Math.floor(Math.random() * all.length)];
+        let options = [correct.latin];
+        while (options.length < 4) {
+          const r = all[Math.floor(Math.random() * all.length)].latin;
+          if (!options.includes(r)) options.push(r);
+        }
+        options.sort(() => Math.random() - 0.5);
+        quizQuestions.push({ aksara: correct.aksara, answer: correct.latin, options });
+      }
+    }
+
+    function renderQuiz() {
+      if (quizIndex >= quizQuestions.length) {
+        document.getElementById('quiz-container').classList.add('hidden');
+        document.getElementById('quiz-result').classList.remove('hidden');
+        document.getElementById('final-score').textContent = `Skor anjeun: ${quizScore} tina ${quizQuestions.length}`;
+        return;
+      }
+      const q = quizQuestions[quizIndex];
+      document.getElementById('quiz-number').textContent = `Soal ${quizIndex + 1} dari ${quizQuestions.length}`;
+      document.getElementById('quiz-prompt').textContent = 'Aksara di handap dibaca naon?';
+      document.getElementById('quiz-aksara-display').textContent = q.aksara;
+      document.getElementById('quiz-options').innerHTML = q.options.map(o => `
+        <button onclick="answerQuiz('${o}')" class="quiz-option border-2 border-[#e0ddd5] rounded-xl p-4 text-lg font-bold text-[#333] hover:border-[#2d6a4f] hover:bg-[#f0fdf4]">${o}</button>
+      `).join('');
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next').classList.add('hidden');
+      document.getElementById('quiz-score').textContent = `Skor: ${quizScore}/${quizIndex}`;
+    }
+
+    function answerQuiz(ans) {
+      const q = quizQuestions[quizIndex];
+      const btns = document.querySelectorAll('#quiz-options button');
+      btns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) b.classList.add('quiz-correct');
+        if (b.textContent === ans && ans !== q.answer) b.classList.add('quiz-wrong');
+      });
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (ans === q.answer) {
+        quizScore++;
+        fb.textContent = '✅ Leres! Jawaban anjeun bener.';
+        fb.className = 'mt-4 text-center p-3 rounded-xl text-sm font-medium bg-[#d8f3dc] text-[#1b4332]';
+      } else {
+        fb.textContent = `❌ Lepat. Jawaban anu bener: "${q.answer}"`;
+        fb.className = 'mt-4 text-center p-3 rounded-xl text-sm font-medium bg-[#fde2e2] text-[#922b21]';
+      }
+      document.getElementById('quiz-next').classList.remove('hidden');
+      document.getElementById('quiz-score').textContent = `Skor: ${quizScore}/${quizIndex + 1}`;
+    }
+
+    function nextQuiz() {
+      quizIndex++;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      generateQuiz();
+      document.getElementById('quiz-container').classList.remove('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      renderQuiz();
+    }
+
+    // Element SDK
+    const defaultConfig = {
+      main_title: 'Aksara Sunda',
+      subtitle: 'Kelas 7 SMP — Pembelajaran Interaktif',
+      background_color: '#f8f6f0',
+      surface_color: '#ffffff',
+      text_color: '#1b1b1b',
+      primary_color: '#2d6a4f',
+      secondary_color: '#d8f3dc',
+      font_family: 'DM Sans',
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+      document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+      document.body.style.color = config.text_color || defaultConfig.text_color;
+      document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+      const base = config.font_size || defaultConfig.font_size;
+      document.body.style.fontSize = `${base}px`;
+    }
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => { applyConfig(config); },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({background_color: v}); }},
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({surface_color: v}); }},
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({text_color: v}); }},
+          { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({primary_color: v}); }},
+          { get: () => config.secondary_color || defaultConfig.secondary_color, set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({secondary_color: v}); }}
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({font_family: v}); }},
+        fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({font_size: v}); }}
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['main_title', config.main_title || defaultConfig.main_title],
+        ['subtitle', config.subtitle || defaultConfig.subtitle]
+      ])
+    });
+
+    // Initialize
+    initDataSDK();
+    renderNgalagena();
+    renderSwara();
+    generateQuiz();
+    renderQuiz();
+    setTimeout(() => initCanvas(), 100);
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fbb5497b1240b9e',t:'MTc3ODc3NjY3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
